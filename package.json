@@ -1,6 +1,6 @@
 {
   "name": "@enhanced-dom/css",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Plumbing for interaction with css",
   "keywords": [],
   "repository": "https://github.com/enhanced-dom/css.git",
@@ -22,9 +22,9 @@
   },
   "dependencies": {},
   "devDependencies": {
-    "@enhanced-dom/build": "^0.3.1",
-    "@enhanced-dom/lint": "^0.4.0",
-    "@enhanced-dom/claude": "^0.3.0"
+    "@enhanced-dom/build": "^0.3.4",
+    "@enhanced-dom/lint": "^0.4.3",
+    "@enhanced-dom/claude": "^0.3.2"
   },
   "engines": {
     "node": ">=22.23.2",
