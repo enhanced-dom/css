@@ -46,8 +46,12 @@ export class LayersRepository implements ILayersRepository {
         // cross-origin stylesheets served without CORS are not readable
         return []
       }
+      // `@media not all` lets a bundle carry layers without styling the document itself
+      const candidates = rules.flatMap((rule) =>
+        rule instanceof CSSMediaRule && rule.media.mediaText === 'not all' ? Array.from(rule.cssRules) : [rule],
+      )
       // same-named layer blocks merge in css, so all of them are collected
-      return rules.filter((rule): rule is CSSLayerBlockRule => rule instanceof CSSLayerBlockRule && rule.name === layerName)
+      return candidates.filter((rule): rule is CSSLayerBlockRule => rule instanceof CSSLayerBlockRule && rule.name === layerName)
     })
   }
 
