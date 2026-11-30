@@ -13,16 +13,17 @@ Bundle each component's css in its own named layer, inside `@media not all` so i
 
 (Top-level layers in a bundle loaded with `<link rel="stylesheet" href="components.css" media="not all" />` work too.)
 
-Then adopt the layer's rules in a shadow root (share one repository instance across components, so the stylesheet is shared too):
+Then adopt the layer's rules in a shadow root, through the shared `layersRepository` (so the stylesheet is shared too).
+It is `undefined` where stylesheets cannot be adopted (node, ssr, jsdom), and `adoptStylesheet` skips an `undefined` stylesheet:
 
 ```ts
-import { LayersRepository } from '@enhanced-dom/css'
-
-export const layersRepository = new LayersRepository(document)
+import { adoptStylesheet, layersRepository } from '@enhanced-dom/css'
 
 // in the component
-layersRepository.adoptStylesheet(this.shadowRoot, 'my-button')
+adoptStylesheet(this.shadowRoot, layersRepository?.getStylesheet('my-button'))
 ```
+
+`@enhanced-dom/webpack`'s `layer` mode generates the `getStylesheet` part: the stylesheet module exports it as `stylesheet`.
 
 Caveats:
 - only top-level `@layer` blocks (or ones directly inside a top-level `@media not all`) are looked up; `@font-face` and `@import` should stay outside the layers, they do not work in adopted stylesheets / shadow roots

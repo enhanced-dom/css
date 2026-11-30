@@ -14,6 +14,15 @@ interface ILayerEntry {
 const isSameSources = (a: CSSLayerBlockRule[], b: CSSLayerBlockRule[]) => a.length === b.length && a.every((rule, i) => rule === b[i])
 
 /**
+ * No-op for an undefined stylesheet (see `layersRepository`), so components need no environment checks.
+ */
+export const adoptStylesheet = (target: ShadowRoot | Document, stylesheet: CSSStyleSheet | undefined) => {
+  if (stylesheet && !target.adoptedStyleSheets.includes(stylesheet)) {
+    target.adoptedStyleSheets = [...target.adoptedStyleSheets, stylesheet]
+  }
+}
+
+/**
  * Exposes top-level `@layer <name> { ... }` blocks from the document's stylesheets as constructed (adoptable) stylesheets.
  * The returned stylesheet instance is stable per layer name and is re-synced whenever a <link>/<style> finishes loading,
  * so roots which already adopted it pick up late-loaded or hot-replaced css.
@@ -90,9 +99,7 @@ export class LayersRepository implements ILayersRepository {
 
   public adoptStylesheet(target: ShadowRoot | Document, layerName: string, strict = true) {
     const stylesheet = this.getStylesheet(layerName, strict)
-    if (!target.adoptedStyleSheets.includes(stylesheet)) {
-      target.adoptedStyleSheets = [...target.adoptedStyleSheets, stylesheet]
-    }
+    adoptStylesheet(target, stylesheet)
     return stylesheet
   }
 
@@ -100,3 +107,12 @@ export class LayersRepository implements ILayersRepository {
     this._document.removeEventListener('load', this._handleLoad, true)
   }
 }
+
+const supportsAdoptedStylesheets =
+  typeof document !== 'undefined' && typeof CSSStyleSheet !== 'undefined' && 'replaceSync' in CSSStyleSheet.prototype
+
+/**
+ * Shared by all components, so a layer's stylesheet is shared too.
+ * Undefined where stylesheets cannot be adopted (node, ssr, jsdom), so importing it never touches a missing dom.
+ */
+export const layersRepository = supportsAdoptedStylesheets ? new LayersRepository(document, '@enhanced-dom/css') : undefined
